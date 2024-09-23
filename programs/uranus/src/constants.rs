@@ -1,0 +1,5 @@
+use anchor_lang::prelude::*;
+
+#[constant]
+pub const GLOBAL_STATE_SEED: &[u8] = b"GLOBAL-STATE-SEED";
+pub const VAULT_SEED: &[u8] = b"VAULT-SEED";
