@@ -95,3 +95,47 @@ export const getGasIxs = () => {
     });
     return [updateCpIx, updateCuIx];
 };
+
+export const setPrice = async (price: anchor.BN) => {
+    try {
+        const tx = new Transaction().add(
+            ...getGasIxs(),
+            await setPriceIx(payer.publicKey, price, program)
+        );
+        const { blockhash } = await solConnection.getLatestBlockhash();
+        tx.recentBlockhash = blockhash;
+        tx.feePayer = payer.publicKey;
+
+        payer.signTransaction(tx);
+
+        const txId = await provider.sendAndConfirm(tx, [], {
+            commitment: 'confirmed',
+        });
+
+        console.log('txHash: ', txId);
+    } catch (e) {
+        console.log(e);
+    }
+}
+
+export const setFeeWallet = async (feeWallet: PublicKey) => {
+    try {
+        const tx = new Transaction().add(
+            ...getGasIxs(),
+            await setFeeWalletIx(payer.publicKey, feeWallet, program)
+        );
+        const { blockhash } = await solConnection.getLatestBlockhash();
+        tx.recentBlockhash = blockhash;
+        tx.feePayer = payer.publicKey;
+
+        payer.signTransaction(tx);
+
+        const txId = await provider.sendAndConfirm(tx, [], {
+            commitment: 'confirmed',
+        });
+
+        console.log('txHash: ', txId);
+    } catch (e) {
+        console.log(e);
+    }
+}

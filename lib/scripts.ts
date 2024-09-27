@@ -25,7 +25,7 @@ export const createInitializeIx = async (
     return ix;
 }
 
-export const setPrice = async (
+export const setPriceIx = async (
     owner: PublicKey,
     price: anchor.BN,
     program: anchor.Program
@@ -43,7 +43,7 @@ export const setPrice = async (
     return ix;
 }
 
-export const setFeeWallet = async (
+export const setFeeWalletIx = async (
     owner: PublicKey,
     feeWallet: PublicKey,
     program: anchor.Program

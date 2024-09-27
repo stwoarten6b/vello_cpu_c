@@ -28,8 +28,10 @@ programCommand('init')
             rpc,
         });
 
-        await getGlobalInfo();
+        await initProject();
     });
+
+
 
 function programCommand(name: string) {
     return program
