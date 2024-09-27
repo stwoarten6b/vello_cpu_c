@@ -1,23 +1,21 @@
 import { Program, Wallet, web3 } from '@coral-xyz/anchor';
 import NodeWallet from '@coral-xyz/anchor/dist/cjs/nodewallet';
 import * as anchor from '@coral-xyz/anchor';
-import { Connection, Keypair } from '@solana/web3.js';
+import { ComputeBudgetProgram, Connection, Keypair, Transaction } from '@solana/web3.js';
 import fs from 'fs';
 import { PROGRAM_ID } from '../lib/constants';
 import { IDL } from '../target/types/uranus';
-import { getGlobalState } from '../lib/scripts';
+import { createInitializeIx, getGlobalState } from '../lib/scripts';
 
 interface ISetConnectionParams {
     cluster: web3.Cluster; // env from CLI global params
     wallet: NodeWallet | Wallet; // needs to be both for TS & CLI differences
     rpc?: string;
-    fm?: number;
 }
 let solConnection: Connection = null;
 let program: Program = null;
 let provider: anchor.Provider = null;
 let payer: NodeWallet | Wallet = null;
-let feeMultiplier: number = 1;
 let programId = new anchor.web3.PublicKey(PROGRAM_ID);
 
 export const loadWalletFromKeypair = (keypair: string) => {
@@ -34,11 +32,9 @@ export const setConnection = async ({
     cluster,
     wallet,
     rpc,
-    fm,
 }: ISetConnectionParams) => {
     console.log('Solana Cluster:', cluster);
     console.log('RPC URL:', rpc);
-    console.log('Fee Multiplier:', fm);
 
     if (!rpc) {
         solConnection = new web3.Connection(web3.clusterApiUrl(cluster));
@@ -61,14 +57,41 @@ export const setConnection = async ({
     // Generate the program client from IDL.
     program = new anchor.Program(IDL as anchor.Idl, programId);
     console.log('ProgramId: ', program.programId.toBase58());
-
-    if (fm) {
-        feeMultiplier = fm;
-        console.log('Fee Multiplier: ', fm);
-    }
 };
 
 export const getGlobalInfo = async () => {
     const globalState = await getGlobalState(program);
     console.log('global state: ', globalState);
+};
+
+export const initProject = async () => {
+    try {
+        const tx = new Transaction().add(
+            ...getGasIxs(),
+            await createInitializeIx(payer.publicKey, program)
+        );
+        const { blockhash } = await solConnection.getLatestBlockhash();
+        tx.recentBlockhash = blockhash;
+        tx.feePayer = payer.publicKey;
+
+        payer.signTransaction(tx);
+
+        const txId = await provider.sendAndConfirm(tx, [], {
+            commitment: 'confirmed',
+        });
+
+        console.log('txHash: ', txId);
+    } catch (e) {
+        console.log(e);
+    }
+};
+
+export const getGasIxs = () => {
+    const updateCpIx = ComputeBudgetProgram.setComputeUnitPrice({
+        microLamports: Math.floor(5_000_000),
+    });
+    const updateCuIx = ComputeBudgetProgram.setComputeUnitLimit({
+        units: Math.floor(200_000),
+    });
+    return [updateCpIx, updateCuIx];
 };
