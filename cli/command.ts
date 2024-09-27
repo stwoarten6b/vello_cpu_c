@@ -1,6 +1,7 @@
 import { program } from 'commander';
 import { Cluster, PublicKey } from '@solana/web3.js';
-import { getGlobalInfo, loadWalletFromKeypair, setConnection } from './scripts';
+import * as anchor from '@coral-xyz/anchor';
+import { getGlobalInfo, loadWalletFromKeypair, setConnection,setPrice, setFeeWallet, initProject } from './scripts';
 
 program.version('0.0.1');
 

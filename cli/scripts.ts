@@ -1,11 +1,11 @@
 import { Program, Wallet, web3 } from '@coral-xyz/anchor';
 import NodeWallet from '@coral-xyz/anchor/dist/cjs/nodewallet';
 import * as anchor from '@coral-xyz/anchor';
-import { ComputeBudgetProgram, Connection, Keypair, Transaction } from '@solana/web3.js';
+import { ComputeBudgetProgram, Connection, Keypair, Transaction, PublicKey } from '@solana/web3.js';
 import fs from 'fs';
 import { PROGRAM_ID } from '../lib/constants';
 import { IDL } from '../target/types/uranus';
-import { createInitializeIx, getGlobalState } from '../lib/scripts';
+import { createInitializeIx, getGlobalState, setFeeWalletIx, setPriceIx } from '../lib/scripts';
 
 interface ISetConnectionParams {
     cluster: web3.Cluster; // env from CLI global params
