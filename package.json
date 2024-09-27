@@ -6,7 +6,10 @@
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.29.0",
-    "@metaplex-foundation/mpl-token-metadata": "^2.13.0",
+    "@metaplex-foundation/mpl-token-metadata": "3.2.1",
+    "@metaplex-foundation/umi": "0.9.2",
+    "@metaplex-foundation/umi-bundle-defaults": "0.9.2",
+    "@metaplex-foundation/umi-signer-wallet-adapters": "0.9.2",
     "@solana/spl-token": "^0.3.8",
     "@solana/web3.js": "^1.77.3",
     "commander": "^9.5.0"

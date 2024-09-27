@@ -9,7 +9,7 @@ pub use constants::*;
 use instructions::*;
 pub use state::*;
 
-declare_id!("5gZT3SRnSPNzUseR7zGMUN38niMXRByotAm6spNN39q2");
+declare_id!("HRceqCTGW1vmA4aVq96x76C5PvYDVYTfaCTKLUZnivMT");
 
 #[program]
 pub mod uranus {

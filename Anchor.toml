@@ -4,17 +4,17 @@
 seeds = false
 skip-lint = false
 
-[programs.localnet]
-uranus = "5gZT3SRnSPNzUseR7zGMUN38niMXRByotAm6spNN39q2"
-
 [programs.devnet]
+uranus = "HRceqCTGW1vmA4aVq96x76C5PvYDVYTfaCTKLUZnivMT"
+
+[programs.localnet]
 uranus = "5gZT3SRnSPNzUseR7zGMUN38niMXRByotAm6spNN39q2"
 
 [registry]
 url = "https://api.apr.dev"
 
 [provider]
-cluster = "devnet"
+cluster = "Devnet"
 wallet = "/root/.config/solana/id.json"
 
 [scripts]
