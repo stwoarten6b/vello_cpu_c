@@ -18,6 +18,19 @@ programCommand('status')
         await getGlobalInfo();
     });
 
+programCommand('init')
+    .action(async (directory, cmd) => {
+        const { env, keypair, rpc } = cmd.opts();
+
+        await setConnection({
+            cluster: env as Cluster,
+            wallet: loadWalletFromKeypair(keypair),
+            rpc,
+        });
+
+        await getGlobalInfo();
+    });
+
 function programCommand(name: string) {
     return program
         .command(name)
