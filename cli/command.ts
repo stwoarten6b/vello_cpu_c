@@ -1,7 +1,7 @@
 import { program } from 'commander';
 import { Cluster, PublicKey } from '@solana/web3.js';
 import * as anchor from '@coral-xyz/anchor';
-import { getGlobalInfo, loadWalletFromKeypair, setConnection,setPrice, setFeeWallet, initProject } from './scripts';
+import { getGlobalInfo, loadWalletFromKeypair, setConnection,setPrice, setFeeWallet, initProject, mintNft } from './scripts';
 
 program.version('0.0.1');
 
@@ -58,6 +58,19 @@ programCommand('set-fee-wallet')
         });
 
         await setFeeWallet(new PublicKey(wallet));
+    })
+
+programCommand('mint')
+    .action(async (directory, cmd) => {
+        const { wallet, env, keypair, rpc } = cmd.opts();
+
+        await setConnection({
+            cluster: env as Cluster,
+            wallet: loadWalletFromKeypair(keypair),
+            rpc,
+        });
+
+        await mintNft(rpc);
     })
 
 

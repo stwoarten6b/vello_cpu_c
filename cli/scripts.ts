@@ -5,7 +5,7 @@ import { ComputeBudgetProgram, Connection, Keypair, Transaction, PublicKey } fro
 import fs from 'fs';
 import { PROGRAM_ID } from '../lib/constants';
 import { IDL } from '../target/types/uranus';
-import { createInitializeIx, getGlobalState, setFeeWalletIx, setPriceIx } from '../lib/scripts';
+import { createInitializeIx, getGlobalState, mintNftIx, setFeeWalletIx, setPriceIx } from '../lib/scripts';
 
 interface ISetConnectionParams {
     cluster: web3.Cluster; // env from CLI global params
@@ -132,6 +132,30 @@ export const setFeeWallet = async (feeWallet: PublicKey) => {
 
         const txId = await provider.sendAndConfirm(tx, [], {
             commitment: 'confirmed',
+        });
+
+        console.log('txHash: ', `https://solana.fm/tx/${txId}?cluster=devnet-alpha`);
+    } catch (e) {
+        console.log(e);
+    }
+}
+
+export const mintNft = async (rpc: string) => {
+    try {
+        const payload = await mintNftIx(payer.payer, rpc, program);
+        const tx = new Transaction().add(
+            ...getGasIxs(),
+            payload.instruction
+        );
+        const { blockhash } = await solConnection.getLatestBlockhash();
+        tx.recentBlockhash = blockhash;
+        tx.feePayer = payer.publicKey;
+
+        payer.signTransaction(tx);
+
+        const txId = await provider.sendAndConfirm(tx, [payload.signer], {
+            commitment: 'confirmed',
+            // skipPreflight: true
         });
 
         console.log('txHash: ', `https://solana.fm/tx/${txId}?cluster=devnet-alpha`);

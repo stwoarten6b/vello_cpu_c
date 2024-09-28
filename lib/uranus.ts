@@ -116,13 +116,13 @@ export type Uranus = {
           "isSigner": false
         },
         {
-          "name": "nftMasterEditionAccount",
-          "isMut": true,
+          "name": "tokenProgram",
+          "isMut": false,
           "isSigner": false
         },
         {
-          "name": "tokenProgram",
-          "isMut": false,
+          "name": "nftMasterEditionAccount",
+          "isMut": true,
           "isSigner": false
         },
         {
@@ -356,13 +356,13 @@ export const IDL: Uranus = {
           "isSigner": false
         },
         {
-          "name": "nftMasterEditionAccount",
-          "isMut": true,
+          "name": "tokenProgram",
+          "isMut": false,
           "isSigner": false
         },
         {
-          "name": "tokenProgram",
-          "isMut": false,
+          "name": "nftMasterEditionAccount",
+          "isMut": true,
           "isSigner": false
         },
         {

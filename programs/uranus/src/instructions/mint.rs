@@ -171,13 +171,13 @@ pub struct MintNft<'info> {
     )]
     pub nft_metadata_account: AccountInfo<'info>,
 
+    pub token_program: Program<'info, Token>,
     #[account(
         mut,
     )]
     /// CHECK: this should be checked with address in global_state
     pub nft_master_edition_account: AccountInfo<'info>,
 
-    pub token_program: Program<'info, Token>,
     pub associated_token_program: Program<'info, AssociatedToken>,
     pub token_metadata_program: Program<'info, Metadata>,
     pub system_program: Program<'info, System>,  

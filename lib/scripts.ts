@@ -13,10 +13,7 @@ export const createInitializeIx = async (
     program: anchor.Program
 ) => {
     const globalState = findGlobalStatePda(program.programId);
-    console.log("🚀 ~ globalState:", globalState.toBase58())
     const vault = findVaultPda(program.programId);
-    console.log("🚀 ~ vault:", vault.toBase58())
-
     const ix = await program.methods
         .initialize()
         .accounts({
@@ -32,12 +29,10 @@ export const createInitializeIx = async (
 
 export const mintNftIx = async (
     owner: Keypair,
-    feeWallet: PublicKey,
     endPoint: string,
     program: anchor.Program
 ) => {
-    const globalState = findGlobalStatePda(program.programId);
-    const vault = findVaultPda(program.programId);
+    const globalData = await getGlobalState(program);
     const mintAddress = anchor.web3.Keypair.generate();
     const nftTokenAccount = await getAssociatedTokenAddress(
         mintAddress.publicKey,
@@ -73,9 +68,9 @@ export const mintNftIx = async (
         metadata.uri)
         .accounts({
             user: owner.publicKey,
-            globalState,
-            vault,
-            feeWallet: feeWallet,
+            globalState: globalData.key,
+            vault: globalData.data.vault,
+            feeWallet: globalData.data.feeWallet,
             nftMint: mintAddress.publicKey,
             userNftTokenAccount: nftTokenAccount,
             nftMetadataAccount: metadataAccount,
@@ -88,7 +83,7 @@ export const mintNftIx = async (
         })
         .instruction();
 
-    return ix;
+    return {instruction: ix, signer: mintAddress};
 }
 
 export const setPriceIx = async (

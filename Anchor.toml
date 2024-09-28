@@ -5,10 +5,10 @@ seeds = false
 skip-lint = false
 
 [programs.devnet]
-uranus = "HRceqCTGW1vmA4aVq96x76C5PvYDVYTfaCTKLUZnivMT"
+uranus = "9XU7fRQAerWbwxXAem8gH8PBtzVijDa2k2d8QgtUyc1A"
 
 [programs.localnet]
-uranus = "HRceqCTGW1vmA4aVq96x76C5PvYDVYTfaCTKLUZnivMT"
+uranus = "9XU7fRQAerWbwxXAem8gH8PBtzVijDa2k2d8QgtUyc1A"
 
 [registry]
 url = "https://api.apr.dev"
