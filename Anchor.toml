@@ -8,7 +8,7 @@ skip-lint = false
 uranus = "HRceqCTGW1vmA4aVq96x76C5PvYDVYTfaCTKLUZnivMT"
 
 [programs.localnet]
-uranus = "5gZT3SRnSPNzUseR7zGMUN38niMXRByotAm6spNN39q2"
+uranus = "HRceqCTGW1vmA4aVq96x76C5PvYDVYTfaCTKLUZnivMT"
 
 [registry]
 url = "https://api.apr.dev"

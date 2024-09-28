@@ -32,7 +32,7 @@ programCommand('init')
         await initProject();
     });
 
-programCommand('set_price')
+programCommand('set-price')
     .requiredOption('-p --price <string>', 'Nft price')
     .action(async (directory, cmd) => {
         const { price, env, keypair, rpc } = cmd.opts();
@@ -46,7 +46,7 @@ programCommand('set_price')
         await setPrice(new anchor.BN(price));
     })
 
-programCommand('set_fee_wallet')
+programCommand('set-fee-wallet')
     .requiredOption('-w --wallet <string>', 'Fee wallet address')
     .action(async (directory, cmd) => {
         const { wallet, env, keypair, rpc } = cmd.opts();

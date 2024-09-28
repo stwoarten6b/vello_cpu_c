@@ -80,7 +80,7 @@ export const initProject = async () => {
             commitment: 'confirmed',
         });
 
-        console.log('txHash: ', txId);
+        console.log('txHash: ', `https://solana.fm/tx/${txId}?cluster=devnet-alpha`);
     } catch (e) {
         console.log(e);
     }
@@ -112,7 +112,7 @@ export const setPrice = async (price: anchor.BN) => {
             commitment: 'confirmed',
         });
 
-        console.log('txHash: ', txId);
+        console.log('txHash: ', `https://solana.fm/tx/${txId}?cluster=devnet-alpha`);
     } catch (e) {
         console.log(e);
     }
@@ -134,7 +134,7 @@ export const setFeeWallet = async (feeWallet: PublicKey) => {
             commitment: 'confirmed',
         });
 
-        console.log('txHash: ', txId);
+        console.log('txHash: ', `https://solana.fm/tx/${txId}?cluster=devnet-alpha`);
     } catch (e) {
         console.log(e);
     }
