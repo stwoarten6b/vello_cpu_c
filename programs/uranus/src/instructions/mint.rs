@@ -2,61 +2,60 @@ use anchor_lang::prelude::*;
 use anchor_lang::solana_program::account_info::AccountInfo;
 use anchor_spl::{
     associated_token::AssociatedToken,
-    token::{mint_to, Mint, MintTo, Token, TokenAccount, Transfer, transfer},
+    token::{ mint_to, Mint, MintTo, Token, TokenAccount, Transfer, transfer },
     metadata::{
-        create_master_edition_v3, create_metadata_accounts_v3,
-        CreateMasterEditionV3, CreateMetadataAccountsV3, Metadata,
-        mpl_token_metadata::types::DataV2,
-    }
+        create_master_edition_v3,
+        create_metadata_accounts_v3,
+        CreateMasterEditionV3,
+        CreateMetadataAccountsV3,
+        Metadata,
+        mpl_token_metadata::types::{ DataV2, Creator, Collection},
+    },
 };
-use crate::{constants::*, state::*, error::*};
-use solana_program::{program::{ invoke,invoke_signed }, system_instruction};
+use crate::{ constants::*, state::*, error::* };
+use solana_program::{ program::{ invoke, invoke_signed }, system_instruction };
 
-pub fn mint_nft(ctx: Context<MintNft>, 
-    name: String,
-    symbol: String,
-    uri: String,
-) -> Result<()> {
+pub fn mint_nft(ctx: Context<MintNft>, name: String, symbol: String, uri: String) -> Result<()> {
     let accts = ctx.accounts;
 
-    require!(accts.fee_wallet.key() ==  accts.global_state.fee_wallet, UranusError::InvalidFeeWallet);
+    require!(
+        accts.fee_wallet.key() == accts.global_state.fee_wallet,
+        UranusError::InvalidFeeWallet
+    );
 
     // send sol for mint to vault , this will be withdrawheld by owner and swaped with tokens in juptier and burnt later
     invoke(
         &system_instruction::transfer(
             &accts.user.key(),
             &accts.vault.key(),
-            accts.global_state.price / 2,
+            accts.global_state.price / 2
         ),
         &[
             accts.user.to_account_info().clone(),
             accts.vault.clone(),
             accts.system_program.to_account_info().clone(),
-        ],
+        ]
     )?;
     // send sol to the fee wallet
     invoke(
         &system_instruction::transfer(
             &accts.user.key(),
             &accts.fee_wallet.key(),
-            accts.global_state.price / 2,
+            accts.global_state.price / 2
         ),
         &[
             accts.user.to_account_info().clone(),
             accts.fee_wallet.clone(),
             accts.system_program.to_account_info().clone(),
-        ],
+        ]
     )?;
 
     // create mint account
-    let cpi_context = CpiContext::new(
-        accts.token_program.to_account_info(),
-        MintTo {
-            mint: accts.nft_mint.to_account_info(),
-            to: accts.user_nft_token_account.to_account_info(),
-            authority: accts.user.to_account_info(),
-        },
-    );
+    let cpi_context = CpiContext::new(accts.token_program.to_account_info(), MintTo {
+        mint: accts.nft_mint.to_account_info(),
+        to: accts.user_nft_token_account.to_account_info(),
+        authority: accts.user.to_account_info(),
+    });
     mint_to(cpi_context, 1)?;
 
     // create metadata account
@@ -70,15 +69,30 @@ pub fn mint_nft(ctx: Context<MintNft>,
             payer: accts.user.to_account_info(),
             system_program: accts.system_program.to_account_info(),
             rent: accts.rent.to_account_info(),
-        },
+        }
     );
+    let creator = vec![
+        Creator {
+            address: accts.user.key(),
+            verified: false,
+            share: 100,
+        }
+    ];
+    msg!("Creator Assigned");
+
+    let collection = Collection {
+        verified: false,
+        key: accts.user.key(),
+    };
+    msg!("Collection Assigned");
+
     let data_v2 = DataV2 {
         name: name,
         symbol: symbol,
         uri: uri,
         seller_fee_basis_points: 500,
-        creators: None,
-        collection: None,
+        creators: Some(creator),
+        collection: Some(collection),
         uses: None,
     };
     create_metadata_accounts_v3(cpi_context, data_v2, false, true, None)?;
@@ -96,7 +110,7 @@ pub fn mint_nft(ctx: Context<MintNft>,
             token_program: accts.token_program.to_account_info(),
             system_program: accts.system_program.to_account_info(),
             rent: accts.rent.to_account_info(),
-        },
+        }
     );
     create_master_edition_v3(cpi_context, None)?;
 
@@ -119,9 +133,9 @@ pub fn withdraw_sol(ctx: Context<WithdrawSOL>, amount: u64) -> Result<()> {
             accts.owner.to_account_info().clone(),
             accts.system_program.to_account_info().clone(),
         ],
-        &[&[VAULT_SEED, &[bump]]],
+        &[&[VAULT_SEED, &[bump]]]
     )?;
-    
+
     Ok(())
 }
 
@@ -143,7 +157,7 @@ pub struct MintNft<'info> {
         bump
     )]
     /// CHECK: this should be set by admin
-    pub vault: AccountInfo<'info>,  // to receive SOL
+    pub vault: AccountInfo<'info>, // to receive SOL
     /// CHECK:` doc comment explaining why no checks through types are necessary.
     #[account(mut)]
     pub fee_wallet: AccountInfo<'info>,
@@ -153,7 +167,7 @@ pub struct MintNft<'info> {
         payer = user,
         mint::decimals = 0,
         mint::authority = user.key(),
-        mint::freeze_authority = user.key(),
+        mint::freeze_authority = user.key()
     )]
     pub nft_mint: Box<Account<'info, Mint>>,
 
@@ -161,7 +175,7 @@ pub struct MintNft<'info> {
         init_if_needed,
         payer = user,
         associated_token::mint = nft_mint,
-        associated_token::authority = user,
+        associated_token::authority = user
     )]
     pub user_nft_token_account: Box<Account<'info, TokenAccount>>,
 
@@ -180,7 +194,7 @@ pub struct MintNft<'info> {
 
     pub associated_token_program: Program<'info, AssociatedToken>,
     pub token_metadata_program: Program<'info, Metadata>,
-    pub system_program: Program<'info, System>,  
+    pub system_program: Program<'info, System>,
     pub rent: Sysvar<'info, Rent>,
 }
 
