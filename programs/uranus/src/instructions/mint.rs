@@ -2,7 +2,7 @@ use anchor_lang::prelude::*;
 use anchor_lang::solana_program::account_info::AccountInfo;
 use anchor_spl::{
     associated_token::AssociatedToken,
-    token::{ mint_to, Mint, MintTo, Token, TokenAccount, Transfer, transfer },
+    token::{ mint_to, Mint, MintTo, Token, TokenAccount },
     metadata::{
         create_master_edition_v3,
         create_metadata_accounts_v3,
@@ -14,6 +14,7 @@ use anchor_spl::{
 };
 use crate::{ constants::*, state::*, error::* };
 use solana_program::{ program::{ invoke, invoke_signed }, system_instruction };
+use std::str::FromStr;
 
 pub fn mint_nft(ctx: Context<MintNft>, name: String, symbol: String, uri: String) -> Result<()> {
     let accts = ctx.accounts;
@@ -82,7 +83,7 @@ pub fn mint_nft(ctx: Context<MintNft>, name: String, symbol: String, uri: String
 
     let collection = Collection {
         verified: false,
-        key: accts.user.key(),
+        key: Pubkey::from_str(COLLECTION_ADDRESS).unwrap(), // Collection Token
     };
     msg!("Collection Assigned");
 
